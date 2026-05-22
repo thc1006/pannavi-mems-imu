@@ -1,0 +1,39 @@
+\begin{table}[t]
+\centering
+\caption{TUM-VI per-room breakdown ($N{=}17$ seeds, temporal splitting, unsmoothed labels). Room1 has only $4.1\degree$ baseline drift; correction worsens it.}
+\label{tab:room-breakdown}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model & Room & Base ($\degree$) & Err.\ ($\degree$) & Imp.\ (\%) \\
+\midrule
+  MLP & room1 & $4.1$ & $87.5$ & \textbf{\textcolor{red}{$-2012$}} \\
+   & room2 & $177.6$ & $148.0$ & $17$ \\
+   & room3 & $179.7$ & $144.4$ & $20$ \\
+   & room4 & $178.0$ & $129.9$ & $27$ \\
+   & room5 & $177.6$ & $131.1$ & $26$ \\
+   & room6 & $176.7$ & $153.8$ & $13$ \\
+\midrule
+  LSTM & room1 & $4.1$ & $87.1$ & \textbf{\textcolor{red}{$-2003$}} \\
+   & room2 & $177.6$ & $117.8$ & $34$ \\
+   & room3 & $179.7$ & $110.2$ & $39$ \\
+   & room4 & $178.0$ & $128.4$ & $28$ \\
+   & room5 & $177.6$ & $114.9$ & $35$ \\
+   & room6 & $176.7$ & $142.5$ & $19$ \\
+\midrule
+  TCN & room1 & $4.1$ & $125.8$ & \textbf{\textcolor{red}{$-2938$}} \\
+   & room2 & $177.6$ & $109.0$ & $39$ \\
+   & room3 & $179.7$ & $124.3$ & $31$ \\
+   & room4 & $178.0$ & $136.6$ & $23$ \\
+   & room5 & $177.6$ & $135.7$ & $24$ \\
+   & room6 & $176.7$ & $131.1$ & $26$ \\
+\midrule
+  Trans. & room1 & $4.1$ & $110.6$ & \textbf{\textcolor{red}{$-2570$}} \\
+   & room2 & $177.6$ & $115.9$ & $35$ \\
+   & room3 & $179.7$ & $118.4$ & $34$ \\
+   & room4 & $178.0$ & $146.6$ & $18$ \\
+   & room5 & $177.6$ & $126.4$ & $29$ \\
+   & room6 & $176.7$ & $132.9$ & $25$ \\
+\bottomrule
+\end{tabular}
+\end{table}

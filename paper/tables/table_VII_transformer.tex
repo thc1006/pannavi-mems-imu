@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Transformer architecture ablation (no OOD, no PINN). Standard: 531K params, seq=200. Seq50: 531K, seq=50. Small: 117K, seq=50.}
+\label{tab:transformer-ablation}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Dataset & Variant & $N$ & Mean $\pm$ Std & 95\% CI \\
+\midrule
+  EuRoC & Std. MSE & 5 & $92.62 \pm 1.06$ & $[91.82,\, 93.41]$ \\
+   & Std. Huber & 5 & $94.04 \pm 0.85$ & $[93.35,\, 94.70]$ \\
+   & Seq50 Huber & 5 & $94.87 \pm 0.79$ & $[94.13,\, 95.40]$ \\
+   & Small Huber & 5 & $95.03 \pm 0.72$ & $[94.29,\, 95.45]$ \\
+\midrule
+  TUM-VI & Std. MSE & 5 & $19.44 \pm 8.56$ & $[11.82,\, 25.30]$ \\
+   & Std. Huber & 5 & $13.86 \pm 4.60$ & $[10.99,\, 18.92]$ \\
+   & Seq50 Huber & 5 & $8.28 \pm 12.93$ & $[-3.53,\, 17.56]$ \\
+   & Small Huber & 5 & $20.32 \pm 9.44$ & $[9.49,\, 25.68]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

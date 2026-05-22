@@ -1,0 +1,24 @@
+# TUM-VI MLP config for GTSAM-smoothed data
+# Labels are much cleaner after factor-graph smoothing, so we can:
+# - Use higher smooth (less EMA needed)
+# - Train more epochs (meaningful signal to learn)
+seed: 42
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s
+  hidden: [64, 64]
+  dropout: 0.05
+  smooth: 0.01         # low smooth: heavy EMA to extract slow-varying bias from noisy labels
+
+train:
+  batch_size: 512
+  lr: 0.001
+  epochs: 20           # more epochs for cleaner labels
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adam"
+  use_scheduler: false
+  early_stopping_patience: 0
+
+eval:
+  plot: true

@@ -1,0 +1,70 @@
+\section{Related Work}
+\label{sec:related}
+
+% ────────────────────────────────────────────────────────────
+\subsection{ML for IMU Bias Estimation}
+\label{sec:ml-imu}
+
+Deep learning for inertial sensing spans bias calibration,
+denoising, and odometry, using
+LSTMs~\cite{hochreiter1997long},
+TCNs~\cite{bai2018empirical},
+and Transformers~\cite{vaswani2017attention}
+with residual connections~\cite{he2016deep}
+and layer normalization~\cite{ba2016layer}.
+Brossard et al.~\cite{brossard2020denoising} denoise
+gyroscopes via dilated convolutions on EuRoC and TUM-VI;
+TLIO~\cite{liu2020tlio} learns IMU-only odometry;
+AirIMU~\cite{qiu2023airimu} corrects inertial measurements
+for downstream integration;
+TartanIMU~\cite{zhao2025tartanimu} pre-trains on 100+ hours
+across 10 robotic platforms;
+TinyGC-Net~\cite{tinygcnet2024} fits ${\sim}222$ parameters
+on a Cortex-M4;
+Huang et al.~\cite{huang2022mems} and
+Calib-Net~\cite{li2022calibnet} learn multi-axis calibration;
+and Long et al.~\cite{long2024mlp} report $R^2{=}0.9998$
+with an MLP.
+Newer directions include diffusion-based bias
+estimation~\cite{zhou2025diffusion},
+Lie-group dynamics~\cite{liu2025debiasing}, and
+Transformer-based denoising~\cite{ye2026transimu}.
+
+LGC-Net~\cite{liu2023lgcnet} also evaluates on EuRoC and
+TUM-VI but uses a single architecture.
+We are not aware of prior work that compares MLP, LSTM, TCN,
+and Transformer on the same bias-estimation task under
+a unified protocol with repeated seeds and statistical testing.
+A recent survey~\cite{cohen2024deep} corroborates this gap.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Evaluation Methodology}
+\label{sec:eval-methodology}
+
+Time-series evaluation requires temporal splitting to prevent
+information leakage~\cite{bergmeir2012crossvalidation,
+cerqueira2020evaluating, hyndman2021forecasting};
+we ensure chronological train/validation splits within
+each LOSO fold.
+Statistical model comparison~\cite{demsar2006statistical}
+is standard in ML but rare in the IMU literature, where
+most studies report 1--3 runs without confidence
+intervals~\cite{bouthillier2021variance}.
+New benchmarks like IF-D~\cite{ferreira2025ifd} are
+beginning to address this.
+We use bootstrap BCa intervals~\cite{bayle2020crossvalidation}
+and paired permutation tests~\cite{phipson2010permutation}.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Physics-Informed Regularization}
+\label{sec:pinn-related}
+
+PINNs embed domain constraints as soft penalties but are
+susceptible to loss-function conflicts~\cite{wang2022when},
+spectral bias~\cite{krishnapriyan2021pinn}, and
+precision issues~\cite{fp64pinn2025}.
+Conflict-free gradient methods~\cite{liu2025config} mitigate
+multi-objective imbalance but have not been applied to
+IMU bias estimation.
+Our 390-run PINN study is, to the best of our knowledge, the first to
+evaluate SO(3) regularization for this task.

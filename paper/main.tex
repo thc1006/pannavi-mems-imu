@@ -1,0 +1,101 @@
+% !TEX program = pdflatex
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage[final]{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{dblfloatfix}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\sisetup{
+  group-separator={,},
+  group-minimum-digits=4,
+  detect-all
+}
+\usepackage{tabularx}
+\usepackage{gensymb}
+\hypersetup{
+  hidelinks,
+  pdftitle={A Large-Scale Empirical Study of Deep Learning for MEMS Gyroscope Bias Estimation},
+  pdfauthor={Chia-Tung Chung and Hsiu-Chi Tsai}
+}
+\setlength{\emergencystretch}{1em}
+\Urlmuskip=0mu plus 1mu
+
+% \newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}  % removed for submission
+
+\begin{document}
+
+\title{A Large-Scale Empirical Study of Deep Learning\\for MEMS Gyroscope Bias Estimation}
+
+\author{Chia-Tung~Chung and Hsiu-Chi~Tsai%
+  \thanks{C.-T.~Chung (e-mail: jun.514114.ee10@nycu.edu.tw) and
+    H.-C.~Tsai (e-mail: hctsai1006@cs.nctu.edu.tw) are with
+    National Yang Ming Chiao Tung University, Hsinchu, Taiwan.}%
+}
+
+\maketitle
+
+\begin{abstract}
+MEMS gyroscope bias drift is a dominant error source in inertial navigation,
+yet no prior work directly compares deep learning architectures for
+this bias-estimation task under controlled conditions.
+We present an empirical study of 2{,}811 experiments evaluating MLP, LSTM, TCN,
+and Transformer models on two public visual-inertial datasets (EuRoC, TUM-VI)
+using leave-one-sequence-out cross-validation with 17 random seeds.
+Variance decomposition reveals that dataset choice explains
+$\approx$97\% of performance variation; model architecture
+accounts for less than 1\%.
+On the clean-label EuRoC dataset, TCN achieves the highest attitude-drift
+improvement (96.19\%, Friedman $p{<}0.001$); on the noisy-label TUM-VI
+dataset, LSTM attains the highest mean improvement at 21.57\%, but only one of six pairwise
+comparisons reaches significance.
+Physics-informed SO(3) regularization fails to improve performance
+across 390 confirmatory experiments ($N{=}17$, four regularization
+strengths).
+Removing a common label-denoising step changes EuRoC results
+by $+$1.2--3.5\,pp and reverses the TUM-VI ranking.
+A within-dataset label corruption experiment confirms that
+label quality drives performance far more than architecture
+selection (effect ratio $\approx$40:1).
+\end{abstract}
+
+\begin{IEEEkeywords}
+MEMS gyroscope, inertial measurement unit, deep learning, bias estimation, out-of-distribution detection
+\end{IEEEkeywords}
+
+% ============================================================
+\input{sec_introduction}
+
+% ============================================================
+\input{sec_related_work}
+
+% ============================================================
+\input{sec_experimental_setup}
+
+% ============================================================
+\input{sec_results}
+
+% ============================================================
+\input{sec_analysis}
+
+% ============================================================
+\input{sec_discussion}
+
+% ============================================================
+\input{sec_conclusion}
+
+\section*{Declaration of Generative AI and AI-assisted Technologies in the Writing Process}
+The authors used Claude (Anthropic) for code assistance in data-analysis
+automation, experiment orchestration, and language editing. The authors
+reviewed and revised all generated material and take full responsibility for
+the manuscript content, experimental design, and scientific conclusions.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

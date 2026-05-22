@@ -1,0 +1,67 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+data/*.npz
+runs/
+
+.DS_Store
+Thumbs.db
+.claude/*
+
+# uv
+uv.lock
+.python-version
+
+# egg-info
+*.egg-info/
+data/euroc_raw/*# Auto-generated package metadata
+src/*.egg-info/
+
+# Large static calibration data
+data/tumvi_static/
+data/euroc_raw/*
+supplementary/*
+!supplementary/full_inventory_2410.csv
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+*.tar.gz
+*.tar
+*.tar.gz.sha256
+*.gz.sha256
+*.tar.zst.sha256
+*.tar.sha256
+*.zip
+*.zip.sha256
+metacentrum_cz_use/*
+archives/
+docs/research/UNIFIED_BASELINE_ANALYSIS.md
+nohup_*.log
+
+# Personal / business docs (not for public repo)
+personal-profile-*.md
+startup.md
+slide.md
+ssc26-paper-template.doc
+review_fix.md
+docs/BUSINESS_MODEL_ANALYSIS_*.md
+docs/STARTUP_*.md
+docs/INTEGRATION_PATHWAYS.md
+docs/SATELLITE_VS_DRONE_ANALYSIS.md
+docs/WHEN_TO_INCORPORATE.md
+docs/PPTX_TOOLS_RESEARCH.md
+
+# Private business/competition strategy docs (kept locally, not published)
+docs/.private/

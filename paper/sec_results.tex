@@ -1,0 +1,170 @@
+\section{Results}
+\label{sec:results}
+
+We report results from 272 unified baseline experiments
+(4~models $\times$ 2~datasets $\times$ 2~feature sets $\times$ 17~seeds)
+using unsmoothed labels.
+Supplementary material provides loss function, OOD gating,
+and Transformer ablation details.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Model Comparison}
+\label{sec:model-comparison}
+
+\input{tables/table_II_unified}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig1_boxviolin.pdf}
+  \caption{Attitude-drift improvement across $N{=}17$ seeds
+    (single-GPU per seed, unsmoothed labels).
+    (a)~EuRoC: all models exceed 95\%; TCN is the most accurate
+    and the most consistent (smallest IQR).
+    (b)~TUM-VI: LSTM leads at 21.57\%; all distributions are
+    wider due to noisy pseudo-bias labels.
+    Whiskers span the full seed range.}
+  \label{fig:boxviolin}
+\end{figure*}
+
+Table~\ref{tab:unified-table-ii} and Fig.~\ref{fig:boxviolin}
+present the primary LOSO results.
+On EuRoC, TCN leads (96.19\%) followed by LSTM (95.80\%),
+Transformer (95.63\%), and MLP (95.26\%).
+The Friedman test~\cite{friedman1937use} ($N{=}17$) rejects
+equal model ranks ($\chi^2{=}32.29$, $p{<}0.001$);
+five of six pairwise comparisons are significant after
+Holm--Bonferroni correction (Supplementary Table~S1);
+only LSTM--Transformer fails to separate.
+Effect sizes range from $|d|{=}0.82$ (MLP--LSTM)
+to $|d|{=}4.09$ (MLP--TCN).
+Despite statistical significance, the EuRoC spread is
+compressed to 0.93\,pp, with all models exceeding 95\%.
+
+On TUM-VI, LSTM leads (21.57\%) followed by Transformer (15.99\%),
+TCN (14.68\%), and MLP (11.08\%);
+Friedman rejects ($\chi^2{=}12.04$, $p{=}0.007$),
+but only LSTM--MLP reaches significance
+($p_\text{Holm}{=}0.004$, $d{=}1.52$).
+Improvement is much lower (11--22\% vs.\ 95--96\%)
+because TUM-VI's pseudo-bias labels are inherently noisier
+(Section~\ref{sec:datasets}).
+The TUM-VI ranking is also inverted relative to EuRoC:
+LSTM and Transformer (with temporal inductive bias) benefit
+from the richer temporal structure in noisier labels,
+while TCN's fixed receptive field offers less advantage.
+
+Comparing effect sizes across datasets reinforces this
+disparity.
+On EuRoC, the largest pairwise difference is MLP--TCN
+($\Delta{=}-0.93$\,pp, $d{=}-4.09$);
+on TUM-VI, only LSTM--MLP reaches significance
+($\Delta{=}+10.49$\,pp, $d{=}1.52$).
+
+Across the two datasets, the contrast is consistent with dataset noise inflating inter-seed variance
+to the point where architecture differences become
+indistinguishable.
+This pattern is consistent with the variance decomposition in
+Section~\ref{sec:variance-decomp}.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Room1 Pathology}
+\label{sec:room1}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig3_room_pathology.pdf}
+  \caption{TUM-VI per-room breakdown ($N{=}17$ seeds).
+    (a)~Room1: all four models increase drift from the
+    4.1\degree\ baseline to $>$120\degree\ (negative improvement).
+    (b)~Rooms~2--6: LSTM leads on Rooms~3--5 (28--39\%),
+    the primary driver of its global TUM-VI advantage.
+    Error bars: $\pm$1 standard deviation across seeds.}
+  \label{fig:room-pathology}
+\end{figure*}
+
+All four models produce \emph{negative} improvement on Room1
+($-2{,}003$\% to $-2{,}938$\%), inflating the 4.1\degree\
+baseline to 87--126\degree\ across all 136 Room1 experiments.
+The root cause is that Room1's pseudo-bias labels are dominated
+by ground-truth differentiation noise: integrating
+MoCap-derived $\omega_\text{true}$ alone yields 52.9\degree\
+error for Room1, \emph{worse} than the raw gyroscope
+(4.1\degree), because quaternion differentiation amplifies
+high-frequency noise.
+Any learned correction adds noise to an already-accurate signal.
+When Room1 is excluded, all models improve substantially
+(MLP~20.5\%, LSTM~31.0\%, TCN~28.4\%, Transformer~28.0\%),
+and the LSTM$>$TCN ranking is preserved.
+On Rooms~2--6, LSTM leads on 3 of 5 rooms (28--39\%),
+driving its global TUM-VI advantage.
+
+This pathology produces Simpson's
+paradox~\cite{salaudeen2025aggregation}: drift-weighted
+and per-fold-average metrics yield \emph{opposite} rankings,
+which highlights the need for per-sequence reporting.
+
+The Room1 result also indicates a practical boundary condition:
+when baseline drift is near the noise floor,
+\emph{any} bias correction is harmful.
+OOD gating based on predictive
+variance~\cite{gal2016dropout} cannot detect this
+failure because it is a label-space anomaly (concept drift),
+not an input-space distributional shift.
+How to identify and flag such sequences before correction
+remains unresolved.
+
+% ────────────────────────────────────────────────────────────
+\subsection{PINN Regularization}
+\label{sec:pinn-results}
+
+\input{tables/table_V_pinn}
+
+Physics-informed quaternion regularization
+degrades EuRoC performance for both architectures
+(Table~\ref{tab:pinn}).
+A confirmatory study (136 experiments, $N{=}17$,
+best $\lambda \in \{10^{-3}, 10^{-2}, 10^{-1}, 1\}$ per seed)
+shows LSTM $-0.43$\,pp ($p{=}0.008$, $|d|{=}0.64$) and
+TCN $-0.87$\,pp ($p{<}0.001$, $|d|{=}2.24$);
+TCN is degraded in all 17 seeds.
+A cross-GPU dose-response study (390 additional experiments)
+reveals a weakly negative Spearman correlation
+($\rho{=}{-}0.24$, $p{=}0.004$, $N{=}150$ pooled conditions),
+ruling out under-regularization as the failure mode.
+This negative result is consistent with known
+gradient-level conflicts between data-fitting and
+physics terms~\cite{krishnapriyan2021pinn, wang2022when}.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Loss Function}
+\label{sec:loss-results}
+
+Comparing MSE, Huber ($\delta{=}0.005$), and L1 losses,
+we find limited impact relative to architecture or dataset.
+On EuRoC, Huber marginally improves MLP ($+$0.60\,pp),
+TCN ($+$0.39\,pp), and Transformer ($+$1.42\,pp) over MSE,
+while LSTM favors MSE.
+On TUM-VI, MSE dominates for MLP, LSTM, and Transformer;
+TCN is the sole exception, gaining $+$10.44\,pp with Huber.
+
+Overall, loss function choice appears less influential than either dataset or
+architecture in explanatory power.
+Full per-condition tables are in the Supplementary Material.
+
+% ────────────────────────────────────────────────────────────
+\subsection{OOD Gating}
+\label{sec:ood-results}
+
+MC-Dropout OOD gating with EMA-denoised labels improves
+three of four models on TUM-VI ($+$12--16\,pp, $d{>}1.2$)
+but penalizes all models on EuRoC
+($-0.16$ to $-2.45$\,pp).
+With unsmoothed labels (136~runs, $N{=}17$), the TUM-VI
+benefit vanishes ($\Delta{=}-9.2$ to $+5.4$\,pp),
+while EuRoC penalties widen
+($-0.3$ to $-5.3$\,pp, all $p_\text{Holm}{<}0.001$).
+
+This preprocessing dependence suggests that OOD gating
+interacts with label noise: EMA denoising lowers validation
+variance and the resulting OOD threshold, inflating fallback
+frequency without improving detection accuracy.

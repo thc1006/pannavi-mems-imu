@@ -1,0 +1,21 @@
+# EuRoC MAV MLP config (200 Hz real data, GT bias labels)
+seed: 42
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s
+  hidden: [64, 64]
+  dropout: 0.05
+  smooth: 0.1          # moderate EMA — GT bias is already clean
+
+train:
+  batch_size: 512
+  lr: 0.001
+  epochs: 20
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adam"
+  use_scheduler: false
+  early_stopping_patience: 0
+
+eval:
+  plot: true

@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Pairwise comparisons ($N{=}17$, paired permutation test, Holm correction). $d$: Cohen's effect size (pooled SD).}
+\label{tab:pairwise}
+\small
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Dataset & Comparison & $\Delta$ (pp) & $p_\text{Holm}$ & $d$ & Sig. \\
+\midrule
+  \multicolumn{6}{@{}l}{\textit{EuRoC Friedman: $\chi^2{=}32.29$, $p{<}0.001$ (**)}} \\
+  & MLP--LSTM & $-0.54$ & $.001$ & $-1.84$ & * \\
+  & MLP--TCN & $-0.93$ & $.001$ & $-4.09$ & * \\
+  & MLP--Trans. & $-0.38$ & $.040$ & $-0.99$ & * \\
+  & LSTM--TCN & $-0.39$ & $.003$ & $-1.47$ & * \\
+  & LSTM--Trans. & $+0.16$ & $.317$ & $+0.40$ & n.s. \\
+  & TCN--Trans. & $+0.55$ & $.003$ & $+1.53$ & * \\
+\midrule
+  \multicolumn{6}{@{}l}{\textit{TUM-VI Friedman: $\chi^2{=}12.04$, $p{=}0.007$ (**)}} \\
+  & MLP--LSTM & $-10.49$ & $.004$ & $-1.52$ & * \\
+  & MLP--TCN & $-3.59$ & $.591$ & $-0.40$ & n.s. \\
+  & MLP--Trans. & $-4.91$ & $.435$ & $-0.49$ & n.s. \\
+  & LSTM--TCN & $+6.90$ & $.137$ & $+0.78$ & n.s. \\
+  & LSTM--Trans. & $+5.58$ & $.510$ & $+0.57$ & n.s. \\
+  & TCN--Trans. & $-1.32$ & $.732$ & $-0.12$ & n.s. \\
+\bottomrule
+\end{tabular}
+\end{table}

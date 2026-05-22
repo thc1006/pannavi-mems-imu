@@ -1,0 +1,40 @@
+# TUM-VI LSTM v2 config with Huber loss (delta=0.001) for noisy GTSAM labels
+# Very conservative Huber: almost like MSE for small residuals
+seed: 42
+
+model_type: lstm
+seq_len: 200          # 200 steps @ 200Hz = 1.0s (SOTA best practice)
+lstm_hidden: 64       # 32->64 for v2
+lstm_layers: 2
+# LSTM v2 architecture (all enabled)
+lstm_use_layer_norm: true
+lstm_use_residual: true
+lstm_pooling: "attention"
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s (feature extraction)
+  hidden: [64, 64]     # (ignored for LSTM)
+  dropout: 0.2         # 0.05->0.2 for v2
+  smooth: 0.01         # low smooth: heavy EMA to extract slow-varying bias from noisy labels
+
+train:
+  batch_size: 64       # 256->64 (longer sequences)
+  lr: 0.001
+  epochs: 200          # 20->200 for v2
+  val_split: 0.2
+  device: auto
+  # v2 training enhancements
+  optimizer_type: "adamw"
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  use_scheduler: true
+  warmup_epochs: 20
+  early_stopping_patience: 15
+  # Huber loss for noisy labels
+  loss_fn: "huber"
+  huber_delta: 0.001
+  # Temporal split to prevent leakage on sequential data
+  temporal_split: true
+
+eval:
+  plot: true

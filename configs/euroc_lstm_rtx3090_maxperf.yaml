@@ -1,0 +1,68 @@
+# RTX 3090 (24GB) max-throughput profile for EuRoC LSTM v2 training
+seed: 42
+
+model_type: lstm
+seq_len: 200
+lstm_hidden: 128
+lstm_layers: 3
+lstm_use_layer_norm: true
+lstm_use_residual: true
+lstm_pooling: "attention"
+
+mlp:
+  window: 50
+  hidden: [64, 64]
+  dropout: 0.2
+  smooth: 0.1
+
+train:
+  # Throughput-first: if OOM, reduce to 192 -> 128 -> 96
+  batch_size: 4096
+  lr: 0.001
+  epochs: 200
+  val_split: 0.2
+  device: auto
+
+  optimizer_type: "adamw"
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  use_scheduler: true
+  warmup_epochs: 20
+  early_stopping_patience: 15
+  loss_fn: "huber"
+  huber_delta: 0.001
+  physics_loss: "pinn"
+  physics_loss_weight: 0.1
+  pinn_smooth_weight: 0.01
+  pinn_warmup_epochs: 5
+  pinn_dt: 0.0
+
+  # Keep split chronological for sequence tasks
+  temporal_split: true
+
+  # GPU performance
+  use_tf32: true
+  matmul_precision: "high"
+  cudnn_benchmark: true
+
+  # DataLoader (tune for this workstation)
+  # -1 = auto tune from CPU cores (13900K -> typically 10~12 workers)
+  num_workers: 12
+  pin_memory: true
+  # 0 = auto (CUDA -> 4)
+  prefetch_factor: 8
+  persistent_workers: true
+
+  # Torch compiler (optional, usually helps for long runs)
+  compile_model: true
+  compile_mode: "reduce-overhead"
+  use_amp: true
+  oom_retry: true
+  min_batch_size: 512
+
+  # Structured logging
+  enable_tensorboard: true
+  log_every_n_batches: 20
+
+eval:
+  plot: true

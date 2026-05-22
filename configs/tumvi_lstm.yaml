@@ -1,0 +1,36 @@
+# TUM-VI LSTM v2 config (200 Hz real data)
+seed: 42
+
+# No data/motion/imu_error sections — using pre-converted TUM-VI .npz
+
+model_type: lstm
+seq_len: 200          # 200 steps @ 200Hz = 1.0s (SOTA best practice)
+lstm_hidden: 64       # 32→64 for v2
+lstm_layers: 2
+# LSTM v2 architecture (all enabled)
+lstm_use_layer_norm: true
+lstm_use_residual: true
+lstm_pooling: "attention"
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s (feature extraction)
+  hidden: [64, 64]     # (ignored for LSTM)
+  dropout: 0.2         # 0.05→0.2 for v2
+  smooth: 0.05         # slower EMA for noisier real-data labels
+
+train:
+  batch_size: 64       # 256→64 (longer sequences)
+  lr: 0.001
+  epochs: 200          # 15→200 for v2
+  val_split: 0.2
+  device: auto
+  # v2 training enhancements
+  optimizer_type: "adamw"
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  use_scheduler: true
+  warmup_epochs: 20
+  early_stopping_patience: 15
+
+eval:
+  plot: true

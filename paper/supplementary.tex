@@ -1,0 +1,119 @@
+% !TEX program = pdflatex
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage[final]{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{dblfloatfix}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\sisetup{
+  group-separator={,},
+  group-minimum-digits=4,
+  detect-all
+}
+\usepackage{tabularx}
+\usepackage{gensymb}
+\hypersetup{
+  hidelinks,
+  pdftitle={Supplementary Material: A Large-Scale Empirical Study of Deep Learning for MEMS Gyroscope Bias Estimation},
+  pdfauthor={Chia-Tung Chung and Hsiu-Chi Tsai}
+}
+\setlength{\emergencystretch}{1em}
+\Urlmuskip=0mu plus 1mu
+
+\begin{document}
+
+\title{Supplementary Material:\\A Large-Scale Empirical Study of Deep Learning\\for MEMS Gyroscope Bias Estimation}
+
+\author{Chia-Tung~Chung and Hsiu-Chi~Tsai}
+
+\maketitle
+
+This document provides supplementary tables and figures for the
+main manuscript. All table/figure numbers use the prefix ``S''
+to distinguish from the main text.
+
+% ============================================================
+\section{Pairwise Model Comparisons}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{figure}{0}
+
+\input{tables/table_III_pairwise}
+
+Table~S\ref{tab:pairwise} details all six pairwise permutation
+tests with Holm--Bonferroni correction.
+
+% ============================================================
+\section{Nemenyi Critical Difference Diagrams}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_nemenyi_cd.pdf}
+  \caption{Nemenyi critical difference diagrams ($N{=}17$,
+    $\text{CD}{=}1.14$, $\alpha{=}0.05$).
+    Bold bars connect models not significantly different.
+    (a)~EuRoC: TCN is significantly better than MLP and Transformer.
+    (b)~TUM-VI: only LSTM--MLP differs significantly.}
+  \label{fig:nemenyi-supp}
+\end{figure}
+
+% ============================================================
+\section{Loss Function Comparison}
+
+\input{tables/table_VI_loss}
+
+% ============================================================
+\section{OOD Gating Results}
+
+\input{tables/table_IV_ood}
+
+% ============================================================
+\section{PINN Regularization}
+
+\input{tables/table_V_pinn}
+
+% ============================================================
+\section{Transformer Ablation}
+
+\input{tables/table_VII_transformer}
+
+% ============================================================
+\section{Temporal Split and Label Quality}
+
+\input{tables/table_temporal_split}
+
+\input{tables/table_label_ablation}
+
+% ============================================================
+\section{Closed-Loop ESKF Evaluation}
+
+The closed-loop EuRoC ranking (TCN~95.4\% $>$ LSTM~94.1\%
+$>$ MLP~91.5\% $>$ Transformer~91.2\%) preserves the
+open-loop ordering, confirming open-loop integration as a
+faithful proxy (ESKF-only baseline: 20.0\%).
+
+% ============================================================
+\section{Iso-Parameter Comparison}
+
+At matched scales (${\sim}$5K and ${\sim}$60K parameters),
+the maximum spread is 0.32\,pp (5K) and 1.11\,pp (60K).
+LSTM degrades from 5K to 60K ($-$0.48\,pp), suggesting
+overfitting. Architecture differences shrink to $<$1\,pp
+when parameter count is equalized.
+
+% ============================================================
+\section{Raw-Input Ablation}
+
+Rankings are preserved with 7-dim raw IMU input:
+TCN~(95.8\%) $>$ LSTM~(95.1\%) $>$ MLP~(93.7\%) $>$
+Transformer~(91.9\%). No per-model difference reaches
+significance (Wilcoxon, all $p{>}0.18$).
+\end{document}

@@ -1,0 +1,61 @@
+# LSTM demo config (for testing LSTM model type)
+seed: 123
+
+data:
+  duration_s: 120.0
+  dt: 0.01
+  temp_c:
+    base: 35.0
+    swing: 8.0
+    period_s: 40.0
+
+motion:
+  # piecewise-constant angular rates (rad/s)
+  segments:
+    - {t_end: 30.0, omega: [0.0, 0.0, 0.5]}
+    - {t_end: 60.0, omega: [0.2, 0.0, 0.2]}
+    - {t_end: 90.0, omega: [0.0, 0.3, 0.0]}
+    - {t_end: 120.0, omega: [0.1, 0.1, 0.1]}
+
+imu_error:
+  gyro:
+    bias0_rad_s: [0.01, -0.015, 0.005]
+    bias_rw_std_rad_s_sqrtHz: [0.0008, 0.0008, 0.0008]
+    scale_ppm: [300.0, -200.0, 150.0]
+    misalign_mrad: [1.0, -0.5, 0.8]
+    g_sens_rad_s_per_g: [0.003, 0.003, 0.003]
+    temp_coeff_rad_s_per_c: [0.0006, -0.0004, 0.0003]
+    white_noise_std_rad_s: 0.002
+  accel:
+    noise_std_m_s2: 0.05
+
+# Model type: "mlp" or "lstm"
+model_type: lstm
+seq_len: 30           # LSTM sequence length
+lstm_hidden: 32       # LSTM hidden size
+lstm_layers: 2        # LSTM num layers
+# LSTM v2 architecture (keep v1 defaults for demo)
+lstm_use_layer_norm: false
+lstm_use_residual: false
+lstm_pooling: "last"
+
+mlp:
+  window: 25          # timesteps for feature window
+  hidden: [64, 64]    # (ignored for LSTM)
+  dropout: 0.05
+  smooth: 0.1
+
+train:
+  batch_size: 256     # smaller batch for LSTM sequences
+  lr: 0.001
+  epochs: 8
+  val_split: 0.2
+  device: auto
+  # v2 training (keep lightweight for demo)
+  optimizer_type: "adam"
+  gradient_clip: 1.0
+  use_scheduler: false
+  early_stopping_patience: 0
+
+eval:
+  plot: true

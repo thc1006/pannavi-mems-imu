@@ -1,0 +1,72 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Benchmark condition outweighs architecture choice.}
+The cross-dataset variance decomposition
+($\eta^2 \approx 97$\% for dataset) dwarfs both model and
+interaction effects.
+A within-dataset label corruption experiment
+(Section~\ref{sec:corruption}) confirms that this is
+largely driven by label quality:
+degrading EuRoC labels to TUM-VI-like noise levels
+reduces performance by 33--49\,pp, while switching
+architectures at any fixed noise level changes results
+by $<$4\,pp (ratio $\approx$40:1).
+Rankings are also sensitive to preprocessing:
+removing EMA denoising improves all EuRoC models by
+$+$1.2--3.5\,pp while \emph{reversing} the TUM-VI ranking
+(MLP to LSTM at rank~1), because EMA acts as implicit
+regularization~\cite{semenova2023simpler} for low-capacity
+models while degrading temporal models that exploit
+high-frequency label structure.
+
+Single-dataset, single-configuration
+evaluations~\cite{cohen2024deep} are insufficient for
+architecture selection.
+
+\paragraph{Physics-informed regularization underperforms.}
+The quaternion PINN penalty consistently degrades both
+LSTM and TCN (Table~\ref{tab:pinn}), with a negative
+dose-response consistent with gradient-level conflicts
+between data-fitting and physics
+terms~\cite{krishnapriyan2021pinn, fp64pinn2025}.
+
+Lie-group dynamics~\cite{liu2025debiasing} may fare better
+by avoiding the soft-penalty formulation entirely.
+
+\paragraph{Room1 pathology and Simpson's paradox.}
+Room1's 4.1\degree\ baseline drift is near the noise floor;
+integrating MoCap-derived $\omega_\text{true}$ alone yields
+52.9\degree\ error (\emph{worse} than the raw gyroscope)
+because quaternion differentiation amplifies noise.
+Any learned correction adds noise to an already-accurate signal.
+MC-Dropout OOD gating~\cite{gal2016dropout} cannot detect
+this anomaly because it resides in the label space,
+not the input space where epistemic uncertainty
+operates~\cite{djupskas2026mcdropout}.
+
+This behavior produces Simpson's paradox~\cite{salaudeen2025aggregation}:
+drift-weighted and per-fold-average metrics yield opposite rankings.
+
+\paragraph{Limitations.}
+(1)~Only two datasets; generalization to other IMU
+platforms is untested.
+(2)~Closed-loop ESKF evaluation confirms rankings but
+full VIO integration remains untested.
+(3)~Iso-parameter matching (Supplementary) shows
+architecture differences shrink to $<$1\,pp when
+capacity is equalized, but confounds receptive field.
+(4)~MC~Dropout OOD gating misses label-space anomalies;
+a preliminary heteroscedastic (beta-NLL) loss
+experiment~\cite{seitzer2022pitfalls} showed training
+instability on EuRoC and no benefit on TUM-VI.
+(5)~Mamba, diffusion models~\cite{zhou2025diffusion},
+and foundation-model pre-training are not evaluated.
+
+Uncontrolled confounds shifted results by up to 51\,pp
+in our early experiments~\cite{bouthillier2021variance};
+future benchmarks should fix seeds, enforce temporal
+splitting, and control label preprocessing.
+We encourage authors to report experiment counts,
+random seeds, and GPU specifications alongside performance
+metrics to facilitate cross-study comparison.

@@ -1,0 +1,62 @@
+# Multi-dataset config: EuRoC + TUM-VI GTSAM joint training
+seed: 42
+
+model_type: lstm
+seq_len: 200
+lstm_hidden: 64
+lstm_layers: 2
+lstm_use_layer_norm: true
+lstm_use_residual: true
+lstm_pooling: "attention"
+
+# Dataset specifications
+datasets:
+  - name: euroc_V1_02
+    path: data/euroc_V1_02.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V1_03
+    path: data/euroc_V1_03.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V2_01
+    path: data/euroc_V2_01.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V2_02
+    path: data/euroc_V2_02.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V2_03
+    path: data/euroc_V2_03.npz
+    source: euroc
+    weight: 1.0
+  - name: tumvi_room1_gtsam
+    path: data/tumvi_room1_gtsam.npz
+    source: tumvi
+    weight: 0.5  # Down-weight noisy labels
+
+mlp:
+  window: 50
+  hidden: [64, 64]
+  dropout: 0.2
+  smooth: 0.05
+
+train:
+  batch_size: 64
+  lr: 0.001
+  epochs: 100
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adamw"
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  use_scheduler: true
+  warmup_epochs: 10
+  early_stopping_patience: 15
+  loss_fn: "huber"
+  huber_delta: 0.005
+  temporal_split: false
+
+eval:
+  plot: true

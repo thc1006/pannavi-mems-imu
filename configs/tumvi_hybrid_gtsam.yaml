@@ -1,0 +1,33 @@
+# TUM-VI Hybrid ML+ESKF config for GTSAM-smoothed data
+# Uses BMI160-appropriate noise parameters for real IMU data
+seed: 42
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s
+  hidden: [64, 64]
+  dropout: 0.05
+  smooth: 0.01         # matches tumvi_mlp_gtsam.yaml
+
+train:
+  batch_size: 512
+  lr: 0.001
+  epochs: 20
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adam"
+  use_scheduler: false
+  early_stopping_patience: 0
+
+eval:
+  plot: true
+
+# --- Filter parameters for TUM-VI BMI160 ---
+# Tuned via parameter sweep on room1 (2026-02-07)
+eskf:
+  gyro_noise_std: 0.01        # rad/s -- BMI160 spec + safety margin
+  gyro_bias_rw_std: 0.001     # rad/s/sqrt(s) -- BMI160 bias instability
+  accel_noise_std: 50.0       # m/s^2 -- very high for handheld dynamic motion
+  gravity: 9.81               # (accel update mostly disabled; ESKF provides bias smoothing)
+
+hybrid:
+  ml_bias_noise_std: 0.01     # rad/s -- moderate trust in ML predictions

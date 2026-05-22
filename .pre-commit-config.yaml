@@ -1,0 +1,28 @@
+# Pre-commit hooks for MEMS AI Calibration PyTorch
+# Install: pre-commit install
+# Run manually: pre-commit run --all-files
+
+repos:
+  # Ruff linter and formatter
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.4
+    hooks:
+      # Lint with auto-fix
+      - id: ruff
+        args: ["--fix"]
+      # Format code
+      - id: ruff-format
+
+  # Standard pre-commit hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.1.0
+    hooks:
+      # Remove trailing whitespace
+      - id: trailing-whitespace
+      # Fix end-of-file newlines
+      - id: end-of-file-fixer
+      # Check YAML syntax
+      - id: check-yaml
+      # Prevent large files (avoid accidental model.pt commits)
+      - id: check-added-large-files
+        args: ["--maxkb=500"]

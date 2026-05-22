@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{PINN quaternion regularization on EuRoC (unsmoothed labels, $N{=}17$). Base: seed-matched non-PINN MSE result; PINN: best $\lambda$ per seed from $\{10^{-3}, 10^{-2}, 10^{-1}, 1\}$. Negative $\Delta$ indicates PINN degrades performance.}
+\label{tab:pinn}
+\small
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Model & $N$ & Base (\%) & PINN (\%) & $\Delta$\,(pp) & $|d|$ & Sig. \\
+\midrule
+  LSTM & 17 & $95.80$ & $95.36$ & $-0.43$ & $0.64$ & ** \\
+  TCN  & 17 & $96.19$ & $95.32$ & $-0.87$ & $2.24$ & *** \\
+\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize Paired $t$-test; $|d|$\,=\,Cohen's $d$. TCN: 0/17 seeds improved by PINN.}
+\end{tabular}
+\end{table}

@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Lint, Test, and Demo Pipeline
+    runs-on: ubuntu-24.04
+    # Note: CI runs on x86_64 (free). DGX Spark is aarch64/ARM64.
+    # Code should be architecture-agnostic; PyTorch wheels exist for both.
+
+    env:
+      # Disable MPS fallback (not relevant for CPU, but good hygiene)
+      PYTORCH_ENABLE_MPS_FALLBACK: "0"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-extras
+        # This reads pyproject.toml and installs all dependencies including dev extras.
+        # PyTorch will be CPU-only on x86_64 CI (CUDA wheels only for Linux GPU runners).
+
+      - name: Lint with Ruff
+        run: uv run ruff check .
+
+      - name: Run tests
+        run: uv run pytest -q
+
+      - name: Run demo pipeline
+        run: PY="uv run python" make demo
+        # This runs: generate_synthetic_imu -> train_mlp_bias_predictor -> evaluate_drift
+
+      - name: Verify demo outputs
+        run: |
+          echo "Checking demo outputs..."
+          test -f runs/demo/metrics.json || { echo "❌ runs/demo/metrics.json not found"; exit 1; }
+          test -f runs/demo/model.pt || { echo "❌ runs/demo/model.pt not found"; exit 1; }
+          test -f runs/demo/attitude_error.png || { echo "❌ runs/demo/attitude_error.png not found"; exit 1; }
+          echo "✅ All demo outputs exist"
+
+      - name: Display demo metrics
+        run: |
+          echo "Demo metrics:"
+          cat runs/demo/metrics.json
+        if: always()

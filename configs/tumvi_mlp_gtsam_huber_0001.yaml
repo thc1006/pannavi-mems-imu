@@ -1,0 +1,27 @@
+# TUM-VI MLP config with Huber loss (delta=0.001) for noisy GTSAM labels
+# Very conservative Huber: almost like MSE for small residuals
+seed: 42
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s
+  hidden: [64, 64]
+  dropout: 0.05
+  smooth: 0.01         # low smooth: heavy EMA to extract slow-varying bias from noisy labels
+
+train:
+  batch_size: 512
+  lr: 0.001
+  epochs: 20           # more epochs for cleaner labels
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adam"
+  use_scheduler: false
+  early_stopping_patience: 0
+  # Huber loss for noisy labels
+  loss_fn: "huber"
+  huber_delta: 0.001
+  # Temporal split to prevent leakage on sequential data
+  temporal_split: true
+
+eval:
+  plot: true

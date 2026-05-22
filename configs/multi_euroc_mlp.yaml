@@ -1,0 +1,47 @@
+# Multi-dataset config: EuRoC only (5 sequences) with MLP
+# Clean labels from EuRoC enable high performance with simple model
+seed: 42
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s
+  hidden: [64, 64]
+  dropout: 0.05
+  smooth: 0.01
+
+# Dataset specifications
+datasets:
+  - name: euroc_V1_02
+    path: data/euroc_V1_02.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V1_03
+    path: data/euroc_V1_03.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V2_01
+    path: data/euroc_V2_01.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V2_02
+    path: data/euroc_V2_02.npz
+    source: euroc
+    weight: 1.0
+  - name: euroc_V2_03
+    path: data/euroc_V2_03.npz
+    source: euroc
+    weight: 1.0
+
+train:
+  batch_size: 512
+  lr: 0.001
+  epochs: 100
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adam"
+  use_scheduler: false
+  early_stopping_patience: 0
+  loss_fn: "mse"
+  temporal_split: false
+
+eval:
+  plot: true

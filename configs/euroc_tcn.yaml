@@ -1,0 +1,34 @@
+# EuRoC MAV TCN config (200 Hz real data, GT bias labels)
+seed: 42
+
+model_type: tcn
+seq_len: 200          # 200 steps @ 200Hz = 1.0s (covers RF=125)
+
+# TCN architecture
+tcn_num_channels: [32, 64, 64, 128, 128]  # 5 blocks, RF=125
+tcn_kernel_size: 3
+tcn_causal: false     # Non-causal for offline evaluation
+tcn_pooling: "attention"
+
+mlp:
+  window: 50           # 50 steps @ 200Hz = 0.25s (feature extraction)
+  hidden: [64, 64]     # (ignored for TCN)
+  dropout: 0.2         # Spatial dropout rate
+  smooth: 0.1          # moderate EMA — GT bias is already clean
+
+train:
+  batch_size: 64       # Longer sequences need smaller batch
+  lr: 0.001
+  epochs: 200
+  val_split: 0.2
+  device: auto
+  # v2 training enhancements
+  optimizer_type: "adamw"
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  use_scheduler: true
+  warmup_epochs: 20
+  early_stopping_patience: 20   # TCN converges faster, slightly more patience
+
+eval:
+  plot: true

@@ -1,0 +1,17 @@
+# Foundation model config for evaluation
+# Use with evaluate_foundation_drift.py
+
+seed: 42
+
+foundation:
+  seq_len: 200         # Sequence length used during training
+  d_model: 128         # Transformer hidden dimension
+  n_heads: 4           # Number of attention heads
+  n_layers: 4          # Number of transformer layers
+  
+train:
+  device: auto         # Device selection (auto/cpu/cuda)
+
+eval:
+  plot: true           # Generate attitude error plots
+  device: auto         # Override device for eval (optional)

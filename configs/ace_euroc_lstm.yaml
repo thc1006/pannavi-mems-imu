@@ -1,0 +1,44 @@
+# ACE EuRoC LSTM config — Adaptive Calibration Engine
+seed: 42
+
+model_type: lstm
+seq_len: 200          # 200 steps @ 200Hz = 1.0s
+lstm_hidden: 64
+lstm_layers: 2
+lstm_use_layer_norm: true
+lstm_use_residual: true
+lstm_pooling: "attention"
+
+mlp:
+  window: 50
+  hidden: [64, 64]
+  dropout: 0.2
+  smooth: 0.1
+
+train:
+  batch_size: 64
+  lr: 0.001
+  epochs: 200
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adamw"
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  use_scheduler: true
+  warmup_epochs: 20
+  early_stopping_patience: 15
+  # ACE enabled
+  use_ace: true
+  ace_auto_loss: true
+  ace_physics_weight_max: 0.1
+  ace_quality_threshold_high: 0.7
+  ace_quality_threshold_low: 0.3
+  ace_aals_quality_threshold: 0.5
+  ace_daa_threshold: 0.3
+  ace_daa_scale: 0.01
+  ace_daa_center: 0.05
+  ace_daa_soft: true
+  ace_lqe_cap: 100.0
+
+eval:
+  plot: true

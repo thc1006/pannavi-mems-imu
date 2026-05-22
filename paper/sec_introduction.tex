@@ -1,0 +1,79 @@
+\section{Introduction}
+\label{sec:intro}
+
+Microelectromechanical system (MEMS) gyroscopes are the dominant
+angular-rate sensors in consumer, automotive, and robotics
+applications, yet their bias drift (which varies with temperature,
+mechanical stress, and aging) remains a primary error source in
+inertial navigation~\cite{woodman2007inertial, elsheimy2020mems}.
+Traditional calibration methods (multi-position turntable
+procedures, polynomial temperature models) require controlled
+laboratory conditions and periodic recalibration, limiting
+their applicability to field-deployed systems.
+
+Several groups have turned to neural networks that learn to
+predict gyroscope bias directly from raw IMU signals,
+with reported accuracies as high as $R^2{=}0.9998$ for
+an MLP~\cite{long2024mlp},
+compact ${\sim}222$-parameter models running on
+microcontrollers~\cite{tinygcnet2024}, and
+pre-trained encoders that transfer across sensor
+platforms~\cite{zhao2025tartanimu}.
+These studies are promising, but each evaluates a single
+architecture on a single dataset. As a result, it remains unclear
+whether reported gains stem from the model, the data,
+or uncontrolled experimental factors.
+
+A recent survey of deep learning for inertial
+navigation~\cite{cohen2024deep} notes the lack of common
+benchmarks across platforms; we are not aware of any study that
+compares multiple architectures for IMU bias estimation
+under controlled conditions.
+The closest prior work~\cite{buchanan2023learning} evaluates
+a single learned-bias model within a factor-graph framework.
+More broadly, the IMU deep learning literature suffers from
+three methodological shortcomings:
+(i)~most studies report 1--3 training runs without statistical
+testing;
+(ii)~random train/validation splits leak temporal structure
+in time-series data~\cite{bergmeir2012crossvalidation,
+cerqueira2020evaluating};
+and (iii)~hardware and hyperparameter confounds
+(GPU type, batch size, learning rate) are rarely controlled.
+
+The absence of controlled multi-architecture comparisons
+has practical consequences.
+Practitioners must choose among MLP, LSTM, TCN, and Transformer
+variants for their specific IMU and deployment constraints,
+yet available evidence comes from single-architecture papers
+that differ in datasets, seeds, preprocessing, and GPU hardware.
+Uncontrolled confounds can shift performance by tens of
+percentage points (Section~\ref{sec:cross-gpu}),
+making cross-paper comparisons unreliable.
+
+We make five contributions:
+\begin{enumerate}
+\item A \textbf{unified comparison} of four architectures
+  (MLP, LSTM, TCN, Transformer) on two public datasets
+  (EuRoC, TUM-VI) under identical training protocols,
+  totaling 2{,}811 experiments.
+\item A \textbf{variance decomposition} showing that dataset
+  choice explains $\approx$97\% of performance variance, while
+  model architecture accounts for less than 1\%.
+  A single preprocessing decision (label denoising) shifts
+  EuRoC by $+$1.2--3.5\,pp and reverses TUM-VI rankings.
+\item A \textbf{null result on physics-informed
+  regularization}: SO(3) rotation constraints fail to
+  improve estimation quality in 390 cross-GPU experiments.
+\item A \textbf{failure-mode analysis} identifying Room1
+  pathology, temporal-split leakage, and cross-GPU noise
+  amplification as reproducibility hazards.
+\item \textbf{Practical recommendations} for training
+  protocol, OOD gating, and statistical reporting in
+  IMU bias-estimation studies.
+\end{enumerate}
+
+Sections~\ref{sec:related}--\ref{sec:setup} cover related work
+and experimental setup; Sections~\ref{sec:results}--\ref{sec:analysis}
+present results and analysis;
+Section~\ref{sec:discussion} discusses implications.

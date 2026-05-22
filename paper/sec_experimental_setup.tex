@@ -1,0 +1,188 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+We compare four neural network architectures for MEMS gyroscope
+bias estimation on two public visual-inertial datasets under
+leave-one-sequence-out (LOSO) cross-validation.
+
+All experiments share one evaluation protocol, training pipeline,
+and statistical testing framework.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Datasets}
+\label{sec:datasets}
+
+\subsubsection{EuRoC MAV}
+The EuRoC dataset~\cite{burri2016euroc} provides
+visual-inertial recordings from an AscTec Firefly hexacopter
+with an ADIS16448 IMU at \SI{200}{\hertz}.
+Ground-truth bias labels come from batch
+optimization~\cite{dellaert2012factor} fusing motion-capture
+poses with IMU preintegration.
+We use the five Vicon Room sequences
+(\num{106095} samples, \SI{\approx 8.8}{\minute}).
+
+\subsubsection{TUM-VI}
+The TUM-VI dataset~\cite{schubert2018tumvi} consists of
+handheld recordings with a BMI160 IMU at \SI{200}{\hertz}
+and OptiTrack ground truth at \SI{120}{\hertz}.
+We select six indoor rooms (\num{161617} samples,
+\SI{\approx 13.5}{\minute}).
+Reference angular velocities are derived by differentiating
+the interpolated quaternion trajectory:
+$\omega_{\text{ref},k} = 2\,q_k^{-1} \otimes \dot{q}_k$,
+where $\dot{q}$ is estimated via Savitzky--Golay smoothing
+(window $=31$, polynomial order $=3$) of the SLERP-interpolated
+OptiTrack quaternions.
+Unlike EuRoC, whose labels come from batch optimization
+that explicitly estimates gyroscope bias,
+TUM-VI requires \emph{pseudo-bias} labels:
+$b_k = \omega_{\text{meas},k} - \omega_{\text{ref},k}$.
+These labels inherit noise from both gyroscope angle random walk
+and quaternion-differentiation uncertainty.
+Empirically, the label standard deviation
+($\sigma \approx \SI{1.4}{\radian\per\second}$, estimated as the
+RMS of $b_k$ after subtracting a 10-second moving average)
+exceeds the true bias magnitude
+($\sim$\SI{0.01}{\radian\per\second}) by two orders of magnitude,
+explaining the EuRoC--TUM-VI performance gap
+(Section~\ref{sec:results}).
+
+Room1 has only $\approx\!\SI{4}{\degree}$ baseline drift,
+making percentage metrics unstable
+(Section~\ref{sec:room1}).
+
+\begin{table}[t]
+  \centering
+  \caption{Dataset overview.}
+  \label{tab:datasets}
+  \small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Dataset & Platform & Seq. & Rate & Samples \\
+    \midrule
+    EuRoC  & Hexacopter (ADIS16448) & 5  & \SI{200}{\hertz} & \num{106095} \\
+    TUM-VI & Handheld (BMI160)      & 6  & \SI{200}{\hertz} & \num{161617} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ────────────────────────────────────────────────────────────
+\subsection{Features and Models}
+\label{sec:features-models}
+
+For each timestep, we extract an 18-dimensional feature vector
+from a sliding window of $W{=}50$ samples (\SI{0.25}{\second}):
+instantaneous gyroscope (3\,D),
+gyroscope window mean and standard deviation (6\,D),
+first difference (3\,D),
+accelerometer window mean (3\,D), and
+temperature features (3\,D).
+Targets are 3-axis unsmoothed bias labels.
+Temporal models use overlapping sequences of length $L$,
+labeled at the last timestep.
+
+\begin{table}[t]
+  \centering
+  \caption{Model architectures (18-dim input, 3-axis output).}
+  \label{tab:architectures}
+  \begin{tabular}{@{}lrrl@{}}
+    \toprule
+    Model & Params & $L$ & Configuration \\
+    \midrule
+    MLP         &   5,571 & --- & $[64, 64]$, ReLU, dropout 0.2 \\
+    LSTM        &  60,548 &  50 & 2-layer, $h{=}64$, LayerNorm, attn.\ pool \\
+    TCN         & 241,252 &  50 & 5 blocks $[32{-}128]$, $k{=}3$ \\
+    Transformer & 530,947 & 200 & $d{=}128$, $H{=}4$, 2 layers, [CLS] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{MLP}: $[64, 64]$ hidden layers, ReLU, dropout $0.2$.
+\textbf{LSTM}: 2-layer bidirectional, $h{=}64$, LayerNorm,
+residual projection, attention pooling.
+\textbf{TCN}: 5 weight-normalized dilated blocks
+$[32,64,64,128,128]$, $k{=}3$, dilation $[1,2,4,8,16]$
+(RF$=$125 steps $=$ \SI{0.625}{\second}), spatial dropout $0.2$.
+\textbf{Transformer}: pre-norm, $d{=}128$, $H{=}4$,
+$d_{\text{ff}}{=}512$, 2 layers, \texttt{[CLS]} token,
+$\eta{=}5{\times}10^{-4}$.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Training Protocol}
+\label{sec:training}
+
+Models are trained for 200 epochs with MSE loss,
+AdamW~\cite{loshchilov2019decoupled} (weight decay $10^{-4}$),
+cosine annealing (20-epoch warmup, $\eta_{\min}{=}10^{-6}$),
+gradient clipping ($\|g\|{=}1.0$), early stopping
+(patience~15), and mixed precision (AMP).
+The unified baseline uses RTX~3090 and RTX~4080
+(PyTorch 2.5.1+cu121).
+
+Each LOSO fold splits training data temporally
+(80/20, no shuffling).
+Features are z-normalized on training data only.
+Temporal-model sequences (stride 1) are constructed
+per source sequence to prevent cross-boundary leakage.
+
+% ────────────────────────────────────────────────────────────
+\subsection{OOD Gating}
+\label{sec:ood}
+
+MC~Dropout~\cite{gal2016dropout} OOD gating (20 stochastic
+forward passes, 95th-percentile threshold) flags uncertain
+predictions and replaces them with zero correction.
+A 1-second grace period suppresses boundary artifacts.
+Full OOD results are reported in the Supplementary Material.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Physics-Informed Loss (PINN)}
+\label{sec:pinn-setup}
+
+We test a physics-informed regularization term:
+given predicted bias $\hat{b}$, we integrate the corrected
+angular velocity $\omega_{\text{corr}} = \omega_{\text{meas}} - \hat{b}$
+to obtain a predicted quaternion trajectory $\hat{q}$
+and penalize the geodesic distance
+$\mathcal{L}_{\text{PINN}} = \frac{1}{N}\sum_k
+\arccos(|\hat{q}_k \cdot q_k^{\text{ref}}|)$
+where $q^{\text{ref}}$ is the ground-truth quaternion.
+The PINN loss is added to the primary data-fitting loss with
+weight $\lambda_{\text{phys}} \in \{10^{-3}, 10^{-2}, 10^{-1}, 1\}$.
+We evaluate PINN on EuRoC with LSTM and TCN.
+For each seed, the best $\lambda$ is selected by
+\emph{validation loss} within the LOSO training split
+(not on the held-out test sequence),
+and the corresponding test-set improvement is reported
+in Section~\ref{sec:pinn-results}.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Evaluation}
+\label{sec:eval}
+
+We perform 5-fold LOSO on EuRoC and 6-fold LOSO on TUM-VI,
+each repeated with 17 random seeds on a single GPU per seed.
+The primary metric is attitude drift improvement:
+\begin{equation}
+  \text{Imp}(\%) = \frac{\bar{e}_{\text{base}} - \bar{e}_{\text{corr}}}
+                        {\bar{e}_{\text{base}}} \times 100,
+  \label{eq:improvement}
+\end{equation}
+where $\bar{e}$ denotes mean final attitude error across folds.
+This drift-weighted metric avoids instability from
+near-zero baselines~\cite{hyndman2006measures}.
+Statistical testing uses paired permutation tests
+(\num{10000} permutations, Phipson--Smyth
+correction~\cite{phipson2010permutation},
+Holm--Bonferroni family-wise control) and
+Cohen's $d$ effect sizes.
+Cross-GPU consistency ($<$0.3\,pp between RTX~3090 and 4080)
+is verified in Section~\ref{sec:cross-gpu}.
+The full study comprises \num{2811} unique runs (SHA-256
+deduplicated): four architectures, two datasets, two feature
+representations, three losses, OOD gating, PINN regularization,
+iso-parameter and raw-input ablations (5--17 seeds per condition).
+Every configuration is repeated with 17 random seeds
+$\{7, 13, 42, 99, 123, 256, 314, 512, 777, 1234, 1999,$
+$2024, 3141, 4242, 8888, 9999, 31415\}$.

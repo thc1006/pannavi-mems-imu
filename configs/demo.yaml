@@ -1,0 +1,62 @@
+seed: 123
+
+data:
+  duration_s: 120.0
+  dt: 0.01
+  temp_c:
+    base: 35.0
+    swing: 8.0
+    period_s: 40.0
+
+motion:
+  # piecewise-constant angular rates (rad/s)
+  segments:
+    - {t_end: 30.0, omega: [0.0, 0.0, 0.5]}
+    - {t_end: 60.0, omega: [0.2, 0.0, 0.2]}
+    - {t_end: 90.0, omega: [0.0, 0.3, 0.0]}
+    - {t_end: 120.0, omega: [0.1, 0.1, 0.1]}
+
+imu_error:
+  gyro:
+    bias0_rad_s: [0.01, -0.015, 0.005]         # initial constant bias
+    bias_rw_std_rad_s_sqrtHz: [0.0008, 0.0008, 0.0008]  # random-walk (approx)
+    scale_ppm: [300.0, -200.0, 150.0]
+    misalign_mrad: [1.0, -0.5, 0.8]
+    g_sens_rad_s_per_g: [0.003, 0.003, 0.003]
+    temp_coeff_rad_s_per_c: [0.0006, -0.0004, 0.0003]
+    white_noise_std_rad_s: 0.002
+  accel:
+    noise_std_m_s2: 0.05
+
+mlp:
+  window: 25           # timesteps
+  hidden: [64, 64]
+  dropout: 0.05
+  smooth: 0.1           # EMA smoothing alpha for target bias labels
+
+preprocess:
+  label_denoise: "ema"          # "ema" | "savgol" | "none"
+  savgol_window: 31
+  savgol_polyorder: 3
+  laplacian_levels: 0
+  laplacian_sigma: 2.0
+  extra_features_path: ""
+  extra_features_key: "extra_features"
+  validate_dataset: true
+
+train:
+  batch_size: 512
+  lr: 0.001
+  epochs: 8
+  val_split: 0.2
+  device: auto          # auto|cpu|cuda
+  # v1 training (fast demo — no scheduler/early stopping overhead)
+  optimizer_type: "adam"
+  use_scheduler: false
+  early_stopping_patience: 0
+  use_tf32: true
+  matmul_precision: "high"
+  cudnn_benchmark: false
+
+eval:
+  plot: true

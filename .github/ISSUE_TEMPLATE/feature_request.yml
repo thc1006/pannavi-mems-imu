@@ -1,0 +1,70 @@
+name: "Feature Request"
+description: "Propose a feature with measurable acceptance criteria"
+title: "[FEAT] "
+labels: ["type:feature"]
+body:
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options:
+        - "M0 - Foundations & Contracts"
+        - "M1 - Baselines (Physics-first)"
+        - "M2 - AI Calibration v1 + Robustness"
+        - "M3 - Sionna RT Integration"
+        - "M4 - AODT Integration"
+        - "M5 - Sim2Real + HIL"
+    validations:
+      required: true
+  - type: dropdown
+    id: gate
+    attributes:
+      label: Gate
+      options:
+        - "A (pure software)"
+        - "B (Sionna RT)"
+        - "C (AODT)"
+        - "N/A"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - "data"
+        - "sim"
+        - "model"
+        - "filter"
+        - "eval"
+        - "infra"
+        - "docs"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem (first principles)
+      description: "What physical/engineering constraint are we failing to satisfy?"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: dod
+    attributes:
+      label: Definition of Done (DoD)
+      description: "Checklist + measurable metrics"
+    validations:
+      required: true
+  - type: textarea
+    id: data_contract
+    attributes:
+      label: Data contract impact
+      description: "Any schema change to NPZ contract? New adapters needed?"
+    validations:
+      required: false

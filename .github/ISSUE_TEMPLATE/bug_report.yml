@@ -1,0 +1,34 @@
+name: "Bug Report"
+description: "Report a bug in the calibration pipeline"
+title: "[BUG] "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug description
+      description: "What happened vs what you expected?"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: "Commands / config to trigger the bug"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: "Python version, torch version, OS, GPU"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / traceback
+      description: "Paste relevant error output"
+      render: shell
+    validations:
+      required: false

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Loss function comparison (no OOD, no PINN). Seed-deduplicated, best-per-seed.}
+\label{tab:loss}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dataset & Model & MSE & Huber & L1 & Best \\
+\midrule
+  EuRoC & MLP & $92.90$ & $93.50$ & $91.56$ & Huber \\
+   & LSTM & $95.97$ & $95.60$ & $93.34$ & MSE \\
+   & TCN & $95.34$ & $95.73$ & $95.21$ & Huber \\
+   & Trans. & $92.62$ & $94.04$ & --- & Huber \\
+\midrule
+  TUM-VI & MLP & $22.57$ & $19.17$ & $12.14$ & MSE \\
+   & LSTM & $16.62$ & $15.33$ & $10.74$ & MSE \\
+   & TCN & $8.77$ & $19.21$ & $12.17$ & Huber \\
+   & Trans. & $19.44$ & $13.86$ & --- & MSE \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,36 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We compared MLP, LSTM, TCN, and Transformer architectures
+for MEMS gyroscope bias estimation in \num{2811} experiments
+across two public datasets (EuRoC, TUM-VI) and 17 random seeds.
+Under controlled confounds, TCN achieves the best attitude-drift
+improvement on EuRoC (96.19\%), while LSTM leads on TUM-VI
+(21.57\%) with little statistically significant separation between models.
+
+Variance decomposition shows that benchmark condition explains
+$\approx$97\% of performance variation; model architecture
+accounts for less than 1\%.
+A within-dataset label corruption ablation confirms that
+label quality is the primary driver (noise-to-architecture
+effect ratio $\approx$40:1).
+Physics-informed SO(3) regularization fails to improve
+estimation quality in 136 confirmatory experiments,
+and label preprocessing choices can shift results by
+1--3\,pp and reverse model rankings.
+
+Four recommendations follow:
+(1)~invest in label quality before model complexity
+(dataset-to-model variance ratio exceeds 400:1);
+(2)~use temporal splitting to avoid leaking temporal structure
+($+$13.58\,pp for MLP on TUM-VI);
+(3)~develop label-space anomaly detectors for near-zero-drift
+sequences, as MC-Dropout OOD gating proved insufficient;
+(4)~control label preprocessing (e.g., EMA denoising), which
+can reverse model rankings.
+
+Future work should expand to larger, more diverse IMU
+corpora~\cite{zhao2025tartanimu, ferreira2025ifd} and
+validate within full visual-inertial odometry pipelines.
+Code and experiment logs are available at
+\url{https://github.com/thc1006/mems_ai_calibration_pytorch}.

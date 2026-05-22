@@ -1,0 +1,156 @@
+\section{Analysis}
+\label{sec:analysis}
+
+% ────────────────────────────────────────────────────────────
+\subsection{Variance Decomposition}
+\label{sec:variance-decomp}
+
+A two-way ANOVA (model $\times$ dataset,
+$N{=}17$ seed means per cell) attributes
+$\eta^2 \approx 97$\% of improvement variance to the dataset
+factor, with model architecture explaining $<\!1$\% and
+the interaction explaining $0.2$\%.
+The model main effect ($0.23$\%) and the interaction
+($0.20$\%) are both negligible compared to the dataset
+factor, meaning that architecture advantages do not
+meaningfully transfer across these two datasets.
+With only two dataset levels this decomposition is descriptive
+rather than generalizable; it largely reflects the wide gap
+between clean-label EuRoC ($>95$\%) and noisy-label TUM-VI
+($<22$\%).
+
+Within our experimental scope,
+\emph{label quality} dominates architecture
+choice~\cite{bouthillier2021variance}, with a
+dataset-to-model variance ratio exceeding 400:1.
+Within our two-benchmark scope, switching from noisy pseudo-bias
+labels (TUM-VI) to batch-optimized labels (EuRoC) is associated
+with $>$70\,pp improvement, while switching architectures on
+the same labels yields $<$1\,pp.
+These results suggest that, within these benchmark conditions,
+ground-truth quality warrants more attention than model selection.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Ranking Stability}
+\label{sec:ranking-stability}
+
+We distinguish two levels of evidence:
+\emph{seed-level robustness} (how stable is ranking across
+random initializations on the same data?) and
+\emph{sequence-level generalization} (does the ranking hold
+across held-out sequences?).
+At the seed level ($N{=}17$), TCN holds EuRoC rank~1 in
+12/17 seeds; LSTM holds TUM-VI rank~1 in 9/17.
+The Friedman tests ($\chi^2{=}32.29$ and $12.04$,
+$p{<}0.001$ and $0.007$) treat seeds as repeated measures,
+which quantifies optimization stochasticity but should
+not be interpreted as 17 independent dataset-level replications.
+At the fold level (5 EuRoC sequences, 6 TUM-VI rooms),
+averaging across seeds within each fold,
+the per-fold model spread is 1.4--3.0\,pp on EuRoC
+and 10--22\,pp on TUM-VI Rooms~2--6 (Room1 excluded
+due to pathological 935\,pp spread).
+
+The fold-level sample size ($N{=}5$ or $6$) is insufficient
+for formal hypothesis testing at $\alpha{=}0.05$;
+the seed-level tests should therefore be read as evidence
+of \emph{robust ranking under optimization noise}, not
+as confirmation of generalization to unseen IMU platforms.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Temporal Split and Label Preprocessing}
+\label{sec:temporal-split}
+
+\input{tables/table_temporal_split}
+
+Table~\ref{tab:temporal-split} compares temporal (chronological)
+versus random train/validation splitting.
+On EuRoC, the effect is negligible for all models
+($|\Delta| \leq 0.89$\,pp, all $p > 0.4$).
+On TUM-VI, MLP gains a significant $+$13.58\,pp
+($p_\text{Holm}{=}0.019$) because random splitting
+leaks temporal structure into the validation set;
+MLP benefits most because it lacks temporal inductive bias
+and overfits to this leaked signal.
+
+Label preprocessing also matters:
+removing EMA denoising improves all EuRoC models by
+$+$1.2--3.5\,pp and \emph{reverses} the TUM-VI ranking
+(MLP to LSTM at rank~1), because EMA acts as implicit
+regularization~\cite{semenova2023simpler} for low-capacity
+models while degrading temporal models.
+\input{tables/table_label_ablation}
+
+Table~\ref{tab:label-ablation} evaluates GTSAM-smoothed
+versus EMA-denoised pseudo-bias labels on TUM-VI.
+Counter-intuitively, GTSAM smoothing hurts
+MLP ($-7.23$\,pp), LSTM ($-6.62$\,pp), and
+TCN ($-11.65$\,pp), while marginally helping
+Transformer ($+6.11$\,pp); none reach significance
+after Holm correction.
+
+The unsmoothed labels used in our primary baseline
+avoid these preprocessing confounds.
+This finding cautions against treating label preprocessing
+as a neutral choice: a decision made before training
+can shift results by several percentage points and
+reverse the final ranking of architectures.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Within-Dataset Label Corruption}
+\label{sec:corruption}
+
+To isolate the effect of label quality from other
+benchmark-condition differences, we add synthetic Gaussian
+noise ($\sigma \in \{0, 0.01, 0.1, 0.5, 1.0\}$\,rad/s) to the
+clean EuRoC bias labels and retrain LSTM and TCN
+(5~seeds each, 50~runs total).
+Performance degrades monotonically:
+at $\sigma{=}0$ both models exceed 94\%;
+at $\sigma{=}0.1$ (noise comparable to bias magnitude),
+improvement drops to ${\sim}$89\%;
+at $\sigma{=}1.0$ (noise comparable to TUM-VI label noise),
+LSTM falls to 45.6\% and TCN to 61.9\%.
+
+The architecture gap remains $<$4\,pp at every noise level,
+while the label-noise effect spans $>$33\,pp.
+Within this single dataset, the label-noise-to-architecture
+effect ratio is approximately 40:1, corroborating
+the cross-dataset variance decomposition
+(Section~\ref{sec:variance-decomp}) with a controlled,
+within-dataset manipulation.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Cross-GPU Reproducibility}
+\label{sec:cross-gpu}
+
+The unified baseline runs each seed on a single GPU
+(RTX~3090/4080, PyTorch 2.5.1; cross-GPU variance $<$0.3\,pp).
+A separate study on RTX~5090 and H100
+(390 PINN experiments) reveals condition-dependent
+reproducibility: LSTM EuRoC agrees well (ICC(2,1)${=}$0.94),
+while Transformer TUM-VI is irreproducible
+(ICC${=}{-}0.13$), likely due to floating-point
+non-associativity~\cite{shanmugavelu2024floating}.
+% ────────────────────────────────────────────────────────────
+\subsection{Iso-Parameter Comparison}
+\label{sec:iso-param}
+
+To disentangle architecture from capacity, we train MLP, LSTM,
+and TCN at two matched scales (${\sim}$5K and ${\sim}$60K
+parameters) on EuRoC (30 runs).
+At 5K, the maximum spread is 0.32\,pp; at 60K, 1.11\,pp.
+LSTM \emph{degrades} from 5K to 60K ($-$0.48\,pp),
+suggesting overfitting.
+When parameter count is equalized, architecture differences
+shrink to $<$1\,pp, confirming that the ${\sim}$0.9\,pp spread
+in Table~\ref{tab:unified-table-ii} is dominated by capacity
+rather than architecture.
+
+Supplementary material reports two additional analyses:
+(i)~a closed-loop hybrid ML+ESKF evaluation (100 evaluations)
+that preserves the TCN$>$LSTM ordering on EuRoC;
+and (ii)~a raw-input ablation (7-dim raw IMU, 40 experiments)
+confirming that engineered features do not bias rankings.
+All three analyses support the conclusion that dataset quality,
+not model architecture, is the dominant factor.

@@ -1,0 +1,33 @@
+# TUM-VI TCN config with GTSAM-smoothed labels
+seed: 42
+
+model_type: tcn
+seq_len: 200          # 200 steps @ 200Hz = 1.0s
+
+# TCN architecture
+tcn_num_channels: [32, 64, 64, 128, 128]
+tcn_kernel_size: 3
+tcn_causal: false
+tcn_pooling: "attention"
+
+mlp:
+  window: 50
+  hidden: [64, 64]     # (ignored for TCN)
+  dropout: 0.2
+  smooth: 0.01         # Low EMA for GTSAM-smoothed labels
+
+train:
+  batch_size: 64
+  lr: 0.001
+  epochs: 200
+  val_split: 0.2
+  device: auto
+  optimizer_type: "adamw"
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  use_scheduler: true
+  warmup_epochs: 20
+  early_stopping_patience: 20
+
+eval:
+  plot: true
